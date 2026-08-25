@@ -1,8 +1,8 @@
 # DeepSource-ok-Modlu-Multimodal-Dok-man-Video-Asistan-
 ⚡ Interactive client-side Multimodal RAG assistant for technical PDFs &amp; YouTube videos with real-time timestamped citations and synchronized media playback.# 
-🔍 DeepSource — Multimodal AI Knowledge Assistant
+# 🔍 DeepSource — Multimodal AI Knowledge Assistant
 
-[![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-6366f1?style=for-the-badge&logo=github)](https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO_NAME/)
+[![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-6366f1?style=for-the-badge&logo=github)](./)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 **DeepSource** is a client-side Multimodal RAG (Retrieval-Augmented Generation) assistant that indexes technical PDF documents and YouTube videos directly in the browser. It allows users to ask complex questions and receive verified answers with page-level and timestamped citations that synchronize with the media viewer.
@@ -28,19 +28,14 @@
 
 ---
 
-## 🚀 Live Demo & Usage
+## 🚀 Usage
 
-1. Open the [Live Demo](https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO_NAME/).
-2. Select **PDF Dokümanı** to upload any research paper/technical guide, or switch to **YouTube Video** and paste a video URL.
-3. Ask questions in the chat panel to explore content with verifiable citation links.
+1. Select **PDF Dokümanı** to upload any research paper/technical guide, or switch to **YouTube Video** and paste a video URL.
+2. Ask questions in the chat panel to explore content with verifiable citation links.
+3. Click on the citation card to jump directly to the relevant timestamp or document section.
 
 ---
 
-## 💻 Local Setup
+## 📄 License
 
-Clone the repository and open `index.html` in any modern web browser:
-
-```bash
-git clone [https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git)
-cd YOUR_REPO_NAME
-# Open index.html directly or serve with VS Code Live Server
+Distributed under the MIT License. See `LICENSE` for more information.
