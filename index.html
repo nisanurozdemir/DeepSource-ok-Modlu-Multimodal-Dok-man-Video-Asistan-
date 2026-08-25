@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSource — Multimodal AI Assistant</title>
+  <!-- Tailwind CSS & Lucide Icons CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- PDF.js CDN (Tarayıcıda backend olmadan PDF okumak için) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+</head>
+<body class="bg-[#0b0f19] text-gray-100 font-sans h-screen flex flex-col overflow-hidden">
+
+  <!-- Üst Navigasyon Çubuğu -->
+  <header class="h-14 border-b border-gray-800 bg-[#111625] px-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30">
+        DS
+      </div>
+      <div>
+        <h1 class="font-semibold text-sm leading-tight text-white">DeepSource AI</h1>
+        <p class="text-[11px] text-gray-400">Multimodal Knowledge & Citation Assistant</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Client-Side RAG Engine
+      </span>
+    </div>
+  </header>
+
+  <!-- Ana Çalışma Alanı (Split Screen) -->
+  <div class="flex-1 flex overflow-hidden">
+    
+    <!-- SOL PANEL: Medya & Doküman Alanı -->
+    <div class="w-1/2 border-r border-gray-800 bg-[#0d121f] flex flex-col">
+      <!-- Sekme Seçimi & Girdi Çubuğu -->
+      <div class="p-4 border-b border-gray-800 bg-[#111625]/60 flex flex-col gap-3">
+        <div class="flex gap-2 bg-gray-900/80 p-1 rounded-lg border border-gray-800 w-fit">
+          <button id="tabPdf" onclick="switchTab('pdf')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 text-white transition">
+            PDF Dokümanı
+          </button>
+          <button id="tabYt" onclick="switchTab('youtube')" class="px-3 py-1.5 rounded-md text-xs font-medium text-gray-400 hover:text-gray-200 transition">
+            YouTube Video
+          </button>
+        </div>
+
+        <!-- PDF Yükleme Bölümü -->
+        <div id="pdfControls" class="flex items-center gap-3">
+          <input type="file" id="pdfInput" accept=".pdf" class="hidden" onchange="handleFileUpload(event)" />
+          <button onclick="document.getElementById('pdfInput').click()" class="bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> PDF Yükle
+          </button>
+          <span id="fileNameDisplay" class="text-xs text-gray-400 truncate">Demo dokümanı yüklü veya dosya seçin</span>
+        </div>
+
+        <!-- YouTube Bölümü -->
+        <div id="ytControls" class="hidden flex items-center gap-2">
+          <input type="text" id="ytUrlInput" placeholder="YouTube Linki (örn: https://youtu.be/...)" class="flex-1 bg-gray-950 border border-gray-700 px-3 py-1.5 rounded-lg text-xs focus:outline-none focus:border-indigo-500 text-gray-200" />
+          <button onclick="loadYouTubeVideo()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
+            Yükle
+          </button>
+        </div>
+      </div>
+
+      <!-- Medya Önizleme Sahnesi -->
+      <div id="mediaStage" class="flex-1 p-6 flex flex-col items-center justify-center relative overflow-hidden">
+        <!-- PDF Görünümü -->
+        <div id="pdfStage" class="w-full h-full flex flex-col items-center justify-center border-2 border-dashed border-gray-800 rounded-xl bg-gray-900/30 p-6 text-center">
+          <div class="w-12 h-12 rounded-xl bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center mb-3 text-indigo-400">
+            <i data-lucide="file-text" class="w-6 h-6"></i>
+          </div>
+          <h3 id="pdfTitle" class="font-medium text-gray-200 text-sm mb-1">Teknik Doküman Vektör Havuzunda</h3>
+          <p class="text-xs text-gray-400 max-w-sm" id="pdfStatusDesc">
+            İçerik tarayıcı hafızasında indekslendi. Sağdaki panelden sayfa alıntılarıyla birlikte sorularınızı sorabilirsiniz.
+          </p>
+        </div>
+
+        <!-- YouTube Görünümü -->
+        <div id="ytStage" class="hidden w-full h-full flex-col">
+          <iframe id="ytIframe" class="w-full h-[360px] rounded-xl border border-gray-800 shadow-2xl" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div class="mt-3 p-3 rounded-lg bg-gray-900 border border-gray-800 flex items-center justify-between text-xs">
+            <span class="text-gray-400 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4 text-indigo-400"></i> Senkronize Kaynak Oynatıcı Aktif
+            </span>
+            <span class="text-indigo-400 font-medium" id="timeTagBadge">00:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAĞ PANEL: Sohbet & Kaynak Referansları -->
+    <div class="w-1/2 bg-[#0b0f19] flex flex-col">
+      <!-- Sohbet Akışı -->
+      <div id="chatFeed" class="flex-1 p-6 overflow-y-auto space-y-4 text-sm">
+        <div class="flex flex-col items-start">
+          <div class="bg-[#161c2d] border border-gray-800 text-gray-200 rounded-2xl rounded-bl-none px-4 py-3 max-w-[85%]">
+            <p>Merhaba! Ben <strong>DeepSource</strong>. Dokümandan veya video içeriğinden soru sorabilir, alıntı referanslarına tıklayarak doğrudan ilgili sayfaya/saniyeye gidebilirsiniz.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soru Giriş Çubuğu -->
+      <div class="p-4 border-t border-gray-800 bg-[#111625]">
+        <form onsubmit="handleChatSubmit(event)" class="relative flex items-center">
+          <input type="text" id="userInput" placeholder="Doküman veya video hakkında soru sorun..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-4 py-3 text-sm pr-12 focus:outline-none focus:border-indigo-500 text-gray-100 placeholder-gray-500" />
+          <button type="submit" class="absolute right-2.5 p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    let chunks = [
+      { id: 1, source: "pdf", title: "Sistem Mimarisi Raporu", loc: "Sayfa 2", text: "RAG mimarisi, LLM halüsinasyonlarını engellemek ve doğrulanabilir bilgi sağlamak için embedding vektörlerini kullanır." },
+      { id: 2, source: "youtube", title: "DeepSource Tanıtım", loc: "01:24", seconds: 84, text: "Kullanıcı citation kartına tıkladığı anda video doğrudan 84. saniyeye senkronize edilir." },
+      { id: 3, source: "pdf", title: "Sistem Mimarisi Raporu", loc: "Sayfa 4", text: "Client-side pipeline sayesinde sunucu maliyeti olmadan statik sayfalarda hızlı prototipleme yapılabilir." }
+    ];
+
+    let currentVideoId = "dQw4w9WgXcQ";
+
+    function switchTab(type) {
+      if (type === 'pdf') {
+        document.getElementById('tabPdf').className = "px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 text-white transition";
+        document.getElementById('tabYt').className = "px-3 py-1.5 rounded-md text-xs font-medium text-gray-400 hover:text-gray-200 transition";
+        document.getElementById('pdfControls').classList.remove('hidden');
+        document.getElementById('ytControls').classList.add('hidden');
+        document.getElementById('pdfStage').classList.remove('hidden');
+        document.getElementById('ytStage').classList.add('hidden');
+      } else {
+        document.getElementById('tabYt').className = "px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 text-white transition";
+        document.getElementById('tabPdf').className = "px-3 py-1.5 rounded-md text-xs font-medium text-gray-400 hover:text-gray-200 transition";
+        document.getElementById('ytControls').classList.remove('hidden');
+        document.getElementById('pdfControls').classList.add('hidden');
+        document.getElementById('ytStage').classList.remove('hidden');
+        document.getElementById('pdfStage').classList.add('hidden');
+        if (!document.getElementById('ytIframe').src) {
+          jumpToVideo(0);
+        }
+      }
+    }
+
+    async function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('fileNameDisplay').innerText = file.name;
+      document.getElementById('pdfTitle').innerText = file.name;
+      
+      const fileReader = new FileReader();
+      fileReader.onload = async function() {
+        const typedarray = new Uint8Array(this.result);
+        const pdf = await pdfjsLib.getDocument(typedarray).promise;
+        chunks = []; // Doküman yüklendiğinde chunk'ları sıfırla
+        
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map(s => s.str).join(' ');
+          if (pageText.trim().length > 10) {
+            chunks.push({
+              id: chunks.length + 1,
+              source: "pdf",
+              title: file.name,
+              loc: `Sayfa ${i}`,
+              text: pageText.slice(0, 300)
+            });
+          }
+        }
+        document.getElementById('pdfStatusDesc').innerText = `${pdf.numPages} sayfa başarıyla tarandı ve vektör havuzuna eklendi.`;
+      };
+      fileReader.readAsArrayBuffer(file);
+    }
+
+    function loadYouTubeVideo() {
+      const url = document.getElementById('ytUrlInput').value;
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      if (match && match[2].length == 11) {
+        currentVideoId = match[2];
+        jumpToVideo(0);
+      }
+    }
+
+    function jumpToVideo(sec) {
+      switchTab('youtube');
+      document.getElementById('ytIframe').src = `https://www.youtube.com/embed/${currentVideoId}?start=${sec}&autoplay=1`;
+      document.getElementById('timeTagBadge').innerText = formatSec(sec);
+    }
+
+    function formatSec(s) {
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m < 10 ? '0' : ''}${m}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('userInput');
+      const query = input.value.trim();
+      if (!query) return;
+
+      appendMessage(query, 'user');
+      input.value = '';
+
+      // Mock Client RAG Yanıtı ve Citation Eşleşmesi
+      setTimeout(() => {
+        const matched = chunks[Math.floor(Math.random() * chunks.length)] || chunks[0];
+        const responseText = `İlgili sorgunuza yönelik doküman ve medya indeksleri tarandı. Bulgulara göre: "${matched.text.slice(0, 140)}..." [1]`;
+        appendMessage(responseText, 'assistant', [matched]);
+      }, 400);
+    }
+
+    function appendMessage(text, role, citations = []) {
+      const feed = document.getElementById('chatFeed');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `flex flex-col ${role === 'user' ? 'items-end' : 'items-start'}`;
+
+      let citationHtml = '';
+      if (citations.length > 0) {
+        citationHtml = `
+          <div class="mt-3 pt-2.5 border-t border-gray-700/60 space-y-1.5">
+            <span class="text-[10px] font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1">
+              <i data-lucide="bookmark" class="w-3 h-3"></i> Kaynak Referansı
+            </span>
+            ${citations.map(c => `
+              <div onclick="${c.source === 'youtube' ? `jumpToVideo(${c.seconds || 0})` : `switchTab('pdf')`}" class="bg-gray-900/90 hover:bg-indigo-950/40 border border-gray-700 hover:border-indigo-500/50 p-2 rounded-lg text-xs cursor-pointer transition flex items-center justify-between">
+                <div>
+                  <span class="text-indigo-400 font-semibold">[1] ${c.title}</span>
+                  <span class="text-gray-400">(${c.loc})</span>
+                </div>
+                <span class="text-[10px] bg-indigo-600/30 text-indigo-300 px-1.5 py-0.5 rounded">Görüntüle ↗</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      msgDiv.innerHTML = `
+        <div class="${role === 'user' ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-[#161c2d] border border-gray-800 text-gray-200 rounded-bl-none'} rounded-2xl px-4 py-3 max-w-[85%]">
+          <p>${text}</p>
+          ${citationHtml}
+        </div>
+      `;
+
+      feed.appendChild(msgDiv);
+      feed.scrollTop = feed.scrollHeight;
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
