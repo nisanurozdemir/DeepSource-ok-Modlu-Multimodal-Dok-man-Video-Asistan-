@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  🌐 <b>Canlı Web Uygulaması:</b> <a href="https://KULLANICI_ADIN.github.io/REPO_ADIN/">https://KULLANICI_ADIN.github.io/REPO_ADIN/</a>
+  🌐 <b>Canlı Web Uygulaması:</b> <a href=" https://nisanurozdemir.github.io/DeepSource-ok-Modlu-Multimodal-Dok-man-Video-Asistan-/">https://KULLANICI_ADIN.github.io/REPO_ADIN/</a>
 </p>
 
 ---
